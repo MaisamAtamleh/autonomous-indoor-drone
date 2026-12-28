@@ -1,0 +1,11 @@
+# Python packages for the project (Python 3.12, 64-bit)
+#   python -m pip install -r requirements.txt
+# Tested with: Python 3.12.10, numpy 2.5.1, opencv-python 5.0.0, matplotlib 3.11.0,
+#              torch 2.13.0+cpu, ultralytics 8.4.177
+numpy>=2.0
+opencv-python>=4.8
+matplotlib>=3.8
+# ultralytics installs torch (CPU) too. YOLOE (open-vocabulary door finder) needs >= 8.3.100.
+ultralytics>=8.3.100
+# optional: lets tools\check_setup.py show the camera names (to find the OBS Virtual Camera index)
+pygrabber

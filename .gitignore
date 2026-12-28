@@ -1,0 +1,41 @@
+# Build output (made on each computer) - the ready-to-run exe+DLLs are in the GitHub Release zip
+ORB_SLAM3/build*/
+ORB_SLAM3/lib/
+ORB_SLAM3/Thirdparty/DBoW2/lib/
+ORB_SLAM3/Thirdparty/g2o/lib/
+ORB_SLAM3/Thirdparty/g2o/bin/
+*.obj
+*.pdb
+*.ilk
+*.exp
+*.lib
+*.exe
+*.dll
+.vs/
+out/
+
+# the vocabulary is unpacked from ORBvoc.txt.tar.gz by 1_start_slam.bat (145 MB > GitHub limit)
+ORB_SLAM3/Vocabulary/ORBvoc.txt
+
+# models downloaded by ultralytics on the first run
+*.pt
+*.ts
+
+# Android platform-tools / scrcpy copied in by each user
+tools/platform-tools/
+tools/scrcpy*/
+
+# per-phone stick calibration is made on each computer (setup\calibrate_sticks.py)
+config/phone_sticks.json
+
+# Python / editors
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/
+Thumbs.db
+desktop.ini
+
+# flight output written next to the exe
+*.ply
+door_watch_frames*/
