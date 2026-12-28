@@ -2,7 +2,7 @@
 
 > **Short guide for reviewers and the supervisor:** [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) · Install on a new PC: [INSTALL.md](INSTALL.md) · Flying: [FLYING.md](FLYING.md)
 
-**Students:** Malak Abu Shkara, Maisam Atamleh · **Supervisor:** Prof. Dan Feldman · Tel Aviv University
+**Students:** Malak Abu Shkara, Maisam Atamleh ([@MaisamAtamleh](https://github.com/MaisamAtamleh)) · **Supervisor:** Prof. Dan Feldman · Tel Aviv University
 
 Autonomous navigation of a **DJI Neo** drone inside an **unknown apartment**, **with no SDK and no computer on the drone**.
 The video goes from the drone to the phone (DJI Fly), from the phone to the PC (scrcpy → OBS Virtual Camera).
