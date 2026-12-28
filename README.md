@@ -1,76 +1,84 @@
-# פרויקט גמר 3444 — רחפן אוטונומי בתוך מבנה: DJI Neo + ORB-SLAM3 + YOLO
+# Final Project 3444 — Autonomous Indoor Drone: DJI Neo + ORB-SLAM3 + YOLO
 
-> **מדריך קצר לבודק ולמנחה:** [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md). התקנה במחשב חדש: [INSTALL.md](INSTALL.md). טיסה: [FLYING.md](FLYING.md).
+> **Short guide for reviewers and the supervisor:** [REVIEWER_GUIDE.md](REVIEWER_GUIDE.md) · Install on a new PC: [INSTALL.md](INSTALL.md) · Flying: [FLYING.md](FLYING.md)
 
-**מבצעות:** מלאק אבו שקארה (Malak Abu Shkara), מייסם עטאמלה (Maisam Atamleh) · **מנחה:** פרופ׳ דן פלדמן · אוניברסיטת תל אביב
+**Students:** Malak Abu Shkara, Maisam Atamleh · **Supervisor:** Prof. Dan Feldman · Tel Aviv University
 
-ניווט אוטונומי של רחפן **DJI Neo** בתוך בית, **בלי SDK ובלי מחשב על הרחפן**:
-הווידאו עובר מהרחפן לטלפון (DJI Fly), מהטלפון למחשב (scrcpy ← OBS Virtual Camera),
-המחשב מריץ **ORB-SLAM3 חד-עיני (משופר)** ו-**YOLO**, ומטיס את הרחפן על-ידי נגיעות בג׳ויסטיקים הווירטואליים
-של DJI Fly דרך **ADB**.
+Autonomous navigation of a **DJI Neo** drone inside an **unknown apartment**, **with no SDK and no computer on the drone**.
+The video goes from the drone to the phone (DJI Fly), from the phone to the PC (scrcpy → OBS Virtual Camera).
+The PC runs an **improved monocular ORB-SLAM3** and **YOLO**, and flies the drone by touching the DJI Fly virtual
+joysticks on the phone through **ADB**.
 
-## המשימות
+## Missions
 
-| | מה הרחפן עושה |
+| | What the drone does |
 |---|---|
-| **משימה 1** (רחפן 1) | טיפוס, סיבוב מלא בחדר 1 למיפוי, מציאת הדלת הפתוחה במצלמה, מעבר דרכה למסדרון ולחדר 2, סריקת חדר 2, חיפוש חפץ (למשל *teddy bear*) והשארת הודעה לרחפן 2 |
-| **משימה 2** (רחפן 2) | יציאה מהמסדרון אל השטח הפתוח (סלון), סריקה במעגל, וחיפוש החפץ |
+| **Mission 1** (drone 1) | Climbs, flies a full circle in room 1 to map it, finds the open door with the camera, flies through it to the corridor and room 2, scans room 2, searches for an object we choose (e.g. *teddy bear*) and leaves a message for drone 2 |
+| **Mission 2** (drone 2) | Leaves the corridor toward the open space (living room), scans it in a circle and searches for the object |
 
-המפה **נבנית בזמן הטיסה**: הקוד לא מכיר את החדר מראש. מה שתלוי בציוד (טלפון, OBS) מוגדר בקובצי הגדרות, ראו [NEW_ROOM.md](NEW_ROOM.md).
+The map is **built during the flight**: the code does not know the rooms in advance. What depends on the
+equipment (phone, OBS) is kept in configuration files — see [NEW_ROOM.md](NEW_ROOM.md).
 
-## השיפורים שלנו ב-ORB-SLAM3 והתוצאות
+## Our improvements to ORB-SLAM3 and the results
 
-| שיפור | מה עושה | תוצאה מדודה |
+| Improvement | What it does | Measured result |
 |---|---|---|
-| **Weak Texture** | בתאים בתמונה שאין בהם אף פינה (קיר לבן) מחפשים שוב פינות FAST בסף נמוך (3, ואז 2) | מעקב בסיבוב בחדר עם הקיר הלבן: **61% ← 100%**, 0 איבודים |
-| **חיתוכי קווים** | נקודה בכל חיתוך של שני קווים ישרים (LSD), גם בתוך התמונה וגם מחוצה לה, עם מתאר שבנוי משני הקווים | נקודות על דלתות וקירות חלקים |
-| **Line Map** | התאמה ישירה של חיתוך לחיתוך בין תמונות מפתח (בלי אוצר המילים של ORB), עם בדיקה אפיפולרית | **פי 2.6** נקודות מפה מחיתוכים, **פי 1.8** חיתוכים שנעקבו |
-| עיבוד וידאו | חיתוך מסך הטלפון, מסכה שצובעת מחדש את ממשק DJI Fly, כיול דרך כל שרשרת הווידאו | SLAM לא "ננעל" על הג׳ויסטיקים |
+| **Weak Texture** | In picture cells with no corner at all (a white wall), FAST corners are searched again with lower thresholds (3, then 2) | Tracking during the circle in the room with the white wall: **61% → 100%**, 0 losses |
+| **Line crossings** | A keypoint at every crossing of two straight lines (LSD), inside and just outside the picture, with a descriptor built from the two lines | Points on plain doors and walls |
+| **Line Map** | Line crossings are matched directly between keyframes (without the ORB vocabulary), with an epipolar check | **2.6×** more map points from crossings, **1.8×** more tracked crossings |
+| Video processing | Crop of the phone screen, a mask that paints out the DJI Fly overlay, calibration through the whole video path | SLAM does not lock onto the joysticks |
 
-| טיסה (קובץ ב-`results/`) | גרסה | מעקב אחרי ההתחלה | איבודים |
+| Flight (file in `results/`) | Version | Tracking after start | Losses |
 |---|---|---|---|
-| `..._20261223_210052_OFF` | ORB-SLAM3 המקורי | 60.6% | 1 (בקיר הלבן, לא התאושש) |
+| `..._20261223_210052_OFF` | original ORB-SLAM3 | 60.6% | 1 (at the white wall, never recovered) |
 | `..._20261223_212438_OFF` | + Weak Texture | 100% | 0 |
-| `..._20261223_214244_ON` | + חיתוכים + Line Map | 100% | 0 |
-| `..._20261224_093130_ON` | **הקוד הסופי** | 100% | 0 |
-| `..._20261224_112357_ON` | **הקוד הסופי, חדר שני** | 100% | 0 |
+| `..._20261223_214244_ON` | + line crossings + Line Map | 100% | 0 |
+| `..._20261224_093130_ON` | **final code** | 100% | 0 |
+| `..._20261224_112357_ON` | **final code, second room** | 100% | 0 |
 
-הגרפים: [docs/graphs](docs/graphs). כל מספר כאן מחושב מקובצי ה-CSV שב-[results](results) (איך: [results/README.md](results/README.md)).
+Graphs: [docs/graphs](docs/graphs). Every number above is computed from the CSV logs in [results](results)
+(how: [results/README.md](results/README.md)).
 
-## מבנה
+## Repository layout
 
 ```
 README.md  REVIEWER_GUIDE.md  INSTALL.md  FLYING.md  NEW_ROOM.md
-0_check_setup.bat         בודק שהמחשב מוכן (Python, DLL, ADB, מצלמה)
-1_start_phone_mirror.bat  מסך הטלפון במחשב (scrcpy)
-2_start_slam.bat          SLAM          (חלון 1)
-3_start_door_watch.bat    YOLO לדלתות   (חלון 2)
-4_mission1.bat / 5_mission2.bat   המשימות (חלון 3)
-requirements.txt          חבילות Python
+0_check_setup.bat         checks that the PC is ready (Python, DLLs, ADB, camera)
+1_start_phone_mirror.bat  phone screen on the PC (scrcpy)
+2_start_slam.bat          SLAM                 (window 1)
+3_start_door_watch.bat    YOLO door watcher    (window 2)
+4_mission1.bat / 5_mission2.bat   the missions (window 3)
+requirements.txt          Python packages
 
-ORB_SLAM3/          ORB-SLAM3 עם השינויים שלנו + התאמות ל-Windows (קוד מקור, בלי build)
-  src/ include/     הקבצים ששינינו: ORBextractor, ORBmatcher, LocalMapping, Frame, MapPoint
-  Examples/Monocular/mono_realtime_localization.cc   התוכנית שלנו (SLAM חי + YOLO + קבצים למשימות)
+ORB_SLAM3/          ORB-SLAM3 with our changes + Windows build fixes (source, no build output)
+  src/ include/     the files we changed: ORBextractor, ORBmatcher, LocalMapping, Frame, MapPoint
+  Examples/Monocular/mono_realtime_localization.cc   our program (live SLAM + YOLO + files for the missions)
   models/yolo/      yolov8n.onnx, coco.names
-  Vocabulary/       ORBvoc.txt.tar.gz (נפתח אוטומטית בהרצה הראשונה)
-python/             המשימות והשליטה ברחפן
-setup/              כלים: מסכה, חיתוך, כיול מצלמה, כיול ג׳ויסטיקים לטלפון חדש
-config/             הגדרות: camera_index.txt, קבצים ל-Release (yaml, מסכה), סצנת OBS
-tools/              check_setup.py, copy_dlls.ps1, csv_to_ply (ב-ORB_SLAM3)
-results/            קובצי ה-log של הטיסות שמאחורי התוצאות
-docs/               גרפים ותמונות המסכה
+  Vocabulary/       ORBvoc.txt.tar.gz (unpacked automatically on the first run)
+python/             missions and drone control
+setup/              tools: overlay mask, crop, camera calibration, joystick calibration for a new phone
+config/             settings: camera_index.txt, run-time files for Release (yaml, mask), OBS scene
+tools/              check_setup.py, copy_dlls.ps1, summarize_logs.py
+results/            the flight logs behind the results
+docs/               graphs and pictures of the mask
 ```
 
-התוכנה הבנויה (exe + כל ה-DLL) **לא נמצאת בקוד** אלא בקובץ zip ב-**Releases** של הריפוזיטורי, ראו [INSTALL.md](INSTALL.md).
+The built program (exe + all DLLs) is **not in the source tree**. It is a zip file in this repository's
+**Releases** — see [INSTALL.md](INSTALL.md).
 
-## מגבלות ידועות
+## Known limitations
 
-- **תאורה:** שמש ישירה על קיר לבן מקשה על המעקב (ראינו איבודי מעקב בשעות שבהן השמש פגעה בקיר). מומלץ אור קבוע בלי שמש ישירה, וסוללה מלאה.
-- **הציוד:** נקודות הג׳ויסטיקים, החיתוך והמסכה מותאמים לטלפון Samsung Galaxy S21 ולסצנת ה-OBS שלנו. בציוד אחר מריצים את כלי ה-setup ([NEW_ROOM.md](NEW_ROOM.md)).
-- **Line Map:** בחדרים שלנו יש מעט חיתוכים יחסית לנקודות ORB (כ-3 לעומת 150–300 בכל תמונה), ולכן ההשפעה שלו על יציבות המעקב הכללית קטנה. את המעקב בקיר הלבן הציל בעיקר Weak Texture.
-- **מה ניסינו ולא נכנס:** מסנן נקודות על הג׳ויסטיקים (Overlay filter) ו-Line Map v2. שניהם לא היו יציבים בכל הטיסות.
+- **Light:** direct sunlight on a white wall makes tracking harder (we saw tracking losses at times of day when the
+  sun hit the wall). Use steady light without direct sun, and a full battery.
+- **Equipment:** the joystick positions, the crop and the mask are set for a Samsung Galaxy S21 and our OBS scene.
+  On other equipment, run the setup tools ([NEW_ROOM.md](NEW_ROOM.md)).
+- **Line Map:** our rooms have few line crossings compared with ORB points (about 3 against 150–300 per picture), so
+  its effect on overall tracking stability is small. Tracking at the white wall was saved mainly by Weak Texture.
+- **Tried and not kept:** a filter for points on the joysticks (overlay filter) and Line Map v2. Neither was stable in
+  every flight.
 
-## רישיון והערה
+## License and note
 
-ORB-SLAM3 מופץ ברישיון GPLv3 (ראו `ORB_SLAM3/LICENSE`), ולכן גם השינויים שלנו בו.
-את המערכת תכננו, בנינו ובדקנו בטיסות אמיתיות בעצמנו. נעזרנו בעוזר AI (Claude) בכתיבה ובדיבוג של חלקים מהקוד, וכל חלק נבדק על הרחפן.
+ORB-SLAM3 is distributed under GPLv3 (see `ORB_SLAM3/LICENSE`), and so are our changes to it.
+We designed, built and tested the system in real flights ourselves. We used an AI assistant (Claude) to help write
+and debug parts of the code; every part was tested by us on the drone.

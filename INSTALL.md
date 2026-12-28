@@ -1,133 +1,137 @@
-# התקנה במחשב חדש (Windows 10/11, ‏64 ביט)
+# Installing on a new PC (Windows 10/11, 64-bit)
 
-יש שתי דרכים:
-- **חלק A: מוכן להרצה (מומלץ).** בלי Visual Studio ובלי לבנות. כ-20 דקות.
-- **חלק B: בנייה מהקוד.** רק למי שרוצה לשנות את קוד ה-C++ של ORB-SLAM3.
+Two ways:
+- **Part A — ready to run (recommended).** No Visual Studio, no building. About 20 minutes.
+- **Part B — build from source.** Only for those who want to change the ORB-SLAM3 C++ code.
 
-בסוף כל דרך מריצים `0_check_setup.bat`, שבודק הכול ואומר מה חסר.
+At the end of either way, run `0_check_setup.bat`: it checks everything and says what is missing.
 
 ---
 
-## חלק A: מוכן להרצה
+## Part A — ready to run
 
-### 1. להוריד את הפרויקט
-1. ב-GitHub: **Code ← Download ZIP**, ולחלץ לתיקייה בלי רווחים ובלי עברית בנתיב, למשל `C:\Drone_SLAM`.
-   (או: `git clone <כתובת הריפוזיטורי> C:\Drone_SLAM`)
-2. ב-GitHub, בצד ימין: **Releases ←** להוריד את `Drone_SLAM_Windows_ready.zip`.
-3. לחלץ את ה-zip **לתוך** `C:\Drone_SLAM`. אחרי החילוץ צריך להיות קיים הקובץ
-   `C:\Drone_SLAM\ORB_SLAM3\build_vs2022\Release\mono_realtime_localization.exe`, ולידו קובצי ה-DLL.
+### 1. Download the project
+1. On GitHub: **Code → Download ZIP**, and unzip it to a folder with no spaces and no non-English characters in the
+   path, e.g. `C:\Drone_SLAM`. (Or: `git clone https://github.com/malak-abu-shkara/drone-slam C:\Drone_SLAM`)
+2. On GitHub, on the right: **Releases →** download `Drone_SLAM_Windows_ready.zip`.
+3. Unzip it **into** `C:\Drone_SLAM`. Afterwards this file must exist:
+   `C:\Drone_SLAM\ORB_SLAM3\build_vs2022\Release\mono_realtime_localization.exe`, with the DLLs next to it.
 
-ה-DLL של OpenCV, ‏Pangolin, ‏GLEW, ‏Boost ו-OpenSSL נמצאים ליד ה-exe, ולכן **לא צריך להתקין את הספריות ולא לשנות PATH**.
+The OpenCV, Pangolin, GLEW, Boost and OpenSSL DLLs are next to the exe, so **the libraries do not need to be
+installed and PATH does not need to be changed**.
 
-### 2. ‏Microsoft Visual C++ Redistributable
-להתקין (חינם, דקה): https://aka.ms/vs/17/release/vc_redist.x64.exe
+### 2. Microsoft Visual C++ Redistributable
+Install (free, one minute): https://aka.ms/vs/17/release/vc_redist.x64.exe
 
-### 3. ‏Python
-1. להתקין **Python 3.12 (64-bit)** מ-https://www.python.org/downloads/ ולסמן **"Add python.exe to PATH"**.
-2. בחלון PowerShell, בתיקיית הפרויקט:
+### 3. Python
+1. Install **Python 3.12 (64-bit)** from https://www.python.org/downloads/ and tick **"Add python.exe to PATH"**.
+2. In PowerShell, in the project folder:
    ```
    cd C:\Drone_SLAM
    python -m pip install -r requirements.txt
    ```
-   (מתקין numpy, ‏opencv-python, ‏matplotlib, ‏ultralytics ו-torch. לוקח כמה דקות.)
-3. בהרצה הראשונה של `3_start_door_watch.bat`, ‏ultralytics מוריד את מודל YOLOE (צריך אינטרנט פעם אחת).
+   (installs numpy, opencv-python, matplotlib, ultralytics and torch; takes a few minutes)
+3. The first time `3_start_door_watch.bat` runs, ultralytics downloads the YOLOE model (internet needed once).
 
-### 4. ‏scrcpy (מסך הטלפון במחשב) ו-ADB
-1. להוריד `scrcpy-win64-vX.Y.zip` מ-https://github.com/Genymobile/scrcpy/releases
-2. לחלץ לתוך `C:\Drone_SLAM\tools\` (נוצרת תיקייה כמו `tools\scrcpy-win64-v4.1`).
-   בתוכה יש גם `adb.exe`, והקוד מוצא אותו לבד, בלי PATH.
+### 4. scrcpy (phone screen on the PC) and ADB
+1. Download `scrcpy-win64-vX.Y.zip` from https://github.com/Genymobile/scrcpy/releases
+2. Unzip it into `C:\Drone_SLAM\tools\` (this makes a folder like `tools\scrcpy-win64-v4.1`).
+   It contains `adb.exe` too; the code finds it by itself, no PATH needed.
 
-### 5. ‏OBS Studio
-1. להתקין מ-https://obsproject.com
-2. **Settings ← Video:** ‏Base (Canvas) **1280x720**, ‏Output **1280x720**, ‏FPS **30**.
-3. **Scene Collection ← Import ←** לבחור `config\obs\Drone_SLAM_scene.json`, ואז לבחור אותה בתפריט Scene Collection.
-   בסצנה יש מקור אחד, `drone`: **Window Capture** של חלון scrcpy, עם **Stretch to bounds 1280x720**.
-4. אם החלון לא נמצא (טלפון אחר): לחיצה כפולה על `drone` ← **Window** ← לבחור את חלון scrcpy.
-5. **Start Virtual Camera** (בצד ימין למטה).
+### 5. OBS Studio
+1. Install from https://obsproject.com
+2. **Settings → Video:** Base (Canvas) **1280x720**, Output **1280x720**, FPS **30**.
+3. **Scene Collection → Import →** choose `config\obs\Drone_SLAM_scene.json`, then select it in the Scene Collection menu.
+   The scene has one source, `drone`: a **Window Capture** of the scrcpy window, **Stretch to bounds 1280x720**.
+4. If the window is not found (another phone): double-click `drone` → **Window** → choose the scrcpy window.
+5. **Start Virtual Camera** (bottom right).
 
-### 6. הטלפון (פעם אחת)
-1. **Developer options** (לוחצים 7 פעמים על Build number) ← **USB debugging = ON**.
-2. לחבר בכבל למחשב, ולאשר "Allow USB debugging" עם **Always**.
-3. **"נא לא להפריע" דלוק** בזמן טיסה: התראה שקופצת יכולה "לגעת" במסך במקום הקוד.
+### 6. The phone (once)
+1. **Developer options** (tap Build number 7 times) → **USB debugging = ON**.
+2. Connect it to the PC with a cable and accept "Allow USB debugging" with **Always**.
+3. Turn **Do Not Disturb ON** while flying: a pop-up notification can "touch" the screen instead of the code.
 
-### 7. בדיקה
+### 7. Check
 ```
 0_check_setup.bat
 ```
-כל השורות צריכות להיות `OK`. השורה של המצלמה מראה איזה מספר (index) הוא OBS Virtual Camera.
-את המספר הזה כותבים ב-`config\camera_index.txt` (אצלנו: `2`).
+All lines should be `OK`. The camera line shows which number (index) is the OBS Virtual Camera.
+Write that number in `config\camera_index.txt` (ours: `2`).
 
-ממשיכים ל-[FLYING.md](FLYING.md).
+Continue with [FLYING.md](FLYING.md).
 
 ---
 
-## חלק B: בנייה מהקוד (למי שמשנה את ORB-SLAM3)
+## Part B — build from source (to change ORB-SLAM3)
 
-הגרסאות שאיתן בנינו ובדקנו:
+The versions we built and tested with:
 
-| רכיב | גרסה | מאיפה |
+| Component | Version | Where from |
 |---|---|---|
-| Visual Studio 2022 Community | Desktop development with C++ | https://visualstudio.microsoft.com |
-| CMake | 4.x (בנינו עם 4.3) | https://cmake.org/download |
-| OpenCV | **4.13** (כולל dnn), החבילה המוכנה ל-Windows | https://opencv.org/releases → `opencv-4.13.0-windows.exe` |
+| Visual Studio 2022 Community | "Desktop development with C++" | https://visualstudio.microsoft.com |
+| CMake | 4.x (we used 4.3) | https://cmake.org/download |
+| OpenCV | **4.13** (with dnn), the ready Windows package | https://opencv.org/releases → `opencv-4.13.0-windows.exe` |
 | Eigen | 3.4.0 | https://eigen.tuxfamily.org |
 | GLEW | 2.1.0 (binaries) | https://glew.sourceforge.net |
-| Pangolin | master (בנייה מקוד) | https://github.com/stevenlovegrove/Pangolin |
-| Boost (serialization) + OpenSSL | דרך vcpkg | https://github.com/microsoft/vcpkg |
+| Pangolin | master (built from source) | https://github.com/stevenlovegrove/Pangolin |
+| Boost (serialization) + OpenSSL | through vcpkg | https://github.com/microsoft/vcpkg |
 
-### B1. ספריות
-1. **vcpkg** (ל-Boost ול-OpenSSL). כל הפקודות בחלק B רצות ב-**"x64 Native Tools Command Prompt for VS 2022"**:
+### B1. Libraries
+All commands in part B run in **"x64 Native Tools Command Prompt for VS 2022"** (from the Start menu; it is a cmd
+window, so `^` continues a line).
+
+1. **vcpkg** (for Boost and OpenSSL):
    ```
    git clone https://github.com/microsoft/vcpkg C:\vcpkg
    C:\vcpkg\bootstrap-vcpkg.bat
    C:\vcpkg\vcpkg install boost-serialization openssl --triplet x64-windows
    ```
-2. **OpenCV 4.13:** להריץ את `opencv-4.13.0-windows.exe` ולחלץ ל-`C:\opencv`.
-   (התיקייה שצריך בהמשך: `C:\opencv\build`)
-3. **Eigen 3.4.0:** לחלץ ל-`C:\eigen\eigen-3.4.0`, ואז:
+2. **OpenCV 4.13:** run `opencv-4.13.0-windows.exe` and extract to `C:\opencv`. (The folder needed later: `C:\opencv\build`)
+3. **Eigen 3.4.0:** extract to `C:\eigen\eigen-3.4.0`, then:
    ```
    cd C:\eigen\eigen-3.4.0
    cmake -B build
    ```
-   (רק יוצר קובץ הגדרות ל-CMake, בלי קומפילציה)
-4. **GLEW 2.1.0:** לחלץ את ה-binaries ל-`C:\glew\glew-2.1.0`.
+   (only creates the CMake package files, no compiling)
+4. **GLEW 2.1.0:** extract the binaries to `C:\glew\glew-2.1.0`.
 5. **Pangolin:**
    ```
    git clone --recursive https://github.com/stevenlovegrove/Pangolin C:\Pangolin
    cd C:\Pangolin
-   cmake -B build -G "Visual Studio 17 2022" -A x64 -DBUILD_PANGOLIN_PYTHON=OFF -DBUILD_EXAMPLES=OFF -DBUILD_TOOLS=OFF ^
-         -DEigen3_DIR=C:\eigen\eigen-3.4.0\build ^
+   cmake -B build_release -G "Visual Studio 17 2022" -A x64 -DBUILD_PANGOLIN_PYTHON=OFF -DBUILD_EXAMPLES=OFF -DBUILD_TOOLS=OFF ^
+         -DBUILD_PANGOLIN_FFMPEG=OFF -DEigen3_DIR=C:\eigen\eigen-3.4.0\build ^
          -DGLEW_INCLUDE_DIR=C:\glew\glew-2.1.0\include -DGLEW_LIBRARY=C:\glew\glew-2.1.0\lib\Release\x64\glew32.lib
-   cmake --build build --config Release
+   cmake --build build_release --config Release
    ```
-   **חשוב: Release ולא Debug.** ‏DLL שנבנו ב-Debug צריכים את ה-runtime של Visual Studio, ולא ירוצו במחשב בלי Visual Studio.
-   (`0_check_setup.bat` מזהה את זה ומדווח FAIL.)
+   **Important: Release, not Debug.** DLLs built in Debug need Visual Studio's debug runtime and will not run on a PC
+   without Visual Studio (`0_check_setup.bat` detects this and reports FAIL).
 
-### B2. בניית ORB-SLAM3 והתוכנית שלנו
-ב-**"x64 Native Tools Command Prompt for VS 2022"** (מתפריט Start; זה חלון cmd, ולכן `^` ממשיך שורה), בתיקיית הפרויקט:
+### B2. Build ORB-SLAM3 and our program
+In the project folder:
 ```
 cd C:\Drone_SLAM\ORB_SLAM3
 cmake -B build_vs2022 -G "Visual Studio 17 2022" -A x64 ^
       -DCMAKE_TOOLCHAIN_FILE=C:\vcpkg\scripts\buildsystems\vcpkg.cmake ^
       -DOpenCV_DIR=C:\opencv\build ^
       -DEigen3_DIR=C:\eigen\eigen-3.4.0\build ^
-      -DPangolin_DIR=C:\Pangolin\build
+      -DPangolin_DIR=C:\Pangolin\build_release
 cmake --build build_vs2022 --config Release --target mono_realtime_localization
 ```
-התוצאה: `ORB_SLAM3\build_vs2022\Release\mono_realtime_localization.exe`.
-אין בקוד שום נתיב קבוע. כל הנתיבים של הספריות נכנסים רק בפקודת ה-cmake שלמעלה.
+Result: `ORB_SLAM3\build_vs2022\Release\mono_realtime_localization.exe` (a full build takes 20–40 minutes).
+There is no fixed path in the code: all library paths are given only in the cmake command above.
 
-### B3. להעתיק את ה-DLL ליד ה-exe
+### B3. Put the DLLs next to the exe
 ```
-powershell -ExecutionPolicy Bypass -File ..\tools\copy_dlls.ps1 -OpenCV C:\opencv\build -Pangolin C:\Pangolin\build -Glew C:\glew\glew-2.1.0 -Vcpkg C:\vcpkg
+powershell -ExecutionPolicy Bypass -File ..\tools\copy_dlls.ps1 -OpenCV C:\opencv\build -Pangolin C:\Pangolin\build_release -Glew C:\glew\glew-2.1.0 -Vcpkg C:\vcpkg
 ```
-ואז ממשיכים מחלק A, שלב 2 (Visual C++, ‏Python, ‏scrcpy, ‏OBS, טלפון, בדיקה).
+Then continue from part A, step 2 (Visual C++, Python, scrcpy, OBS, phone, check).
 
-### בעיות נפוצות
-| הודעה | פתרון |
+### Common problems
+| Message | Fix |
 |---|---|
-| `...dll was not found` כשמריצים את ה-exe | להעתיק את ה-DLL ששמו מופיע להודעה לתיקיית Release (B3) |
-| `Could not find a package configuration file provided by "Pangolin"` | לבדוק את `-DPangolin_DIR` (התיקייה שבה נמצא `PangolinConfig.cmake`) |
-| `OpenCV > 4.4 not found` | `-DOpenCV_DIR` צריך להצביע על `...\opencv\build` |
-| `Cannot open camera index 2` | המספר הנכון של OBS Virtual Camera מופיע ב-`0_check_setup.bat`. לכתוב אותו ב-`config\camera_index.txt` |
-| `No ADB device` | כבל, USB debugging, ואישור "Allow USB debugging" בטלפון |
+| `...dll was not found` when the exe starts | Copy the DLL named in the message into the Release folder (B3) |
+| `VCRUNTIME140D.dll` / `MSVCP140D.dll` was not found | A library was built in Debug: rebuild it with `--config Release` |
+| `Could not find a package configuration file provided by "Pangolin"` | Check `-DPangolin_DIR` (the folder that contains `PangolinConfig.cmake`) |
+| `OpenCV > 4.4 not found` | `-DOpenCV_DIR` must point to `...\opencv\build` |
+| `Cannot open camera index 2` | `0_check_setup.bat` shows the right OBS Virtual Camera number; write it in `config\camera_index.txt` |
+| `No ADB device` | Cable, USB debugging, and "Allow USB debugging" accepted on the phone |

@@ -1,36 +1,37 @@
-# איך מטיסים
+# How to fly
 
-לפני הכול: ההתקנה ב-[INSTALL.md](INSTALL.md), ו-`0_check_setup.bat` בלי FAIL.
+First: the installation in [INSTALL.md](INSTALL.md), and `0_check_setup.bat` with no FAIL.
 
-## השרשרת
+## The chain
 
 ```
-DJI Neo --WiFi--> טלפון (DJI Fly, מסך הג'ויסטיקים) --USB--> מחשב
-   מחשב: scrcpy (מסך הטלפון) -> OBS (Window Capture, 1280x720) -> OBS Virtual Camera
-         -> mono_realtime_localization.exe (חיתוך + מסכה -> ORB-SLAM3 + YOLOv8)
-              -> nav_status.txt, door_frame.txt, map_snapshot.txt
-         -> door_watch.py (YOLOE: דלת פתוחה, חפצים)
-         -> המשימה (Python) -> ADB: נגיעות על הג'ויסטיקים בטלפון
+DJI Neo --WiFi--> phone (DJI Fly, joystick screen) --USB--> PC
+   PC: scrcpy (phone screen) -> OBS (Window Capture, 1280x720) -> OBS Virtual Camera
+       -> mono_realtime_localization.exe (crop + mask -> ORB-SLAM3 + YOLOv8)
+            -> nav_status.txt, door_frame.txt, map_snapshot.txt
+       -> door_watch.py (YOLOE: open door, objects)
+       -> the mission (Python) -> ADB: touches on the joysticks on the phone
 ```
-לרחפן אין SDK, ולכן DJI Fly חייב להיות על **מסך הג'ויסטיקים הידני** בזמן כל הטיסה.
+The drone has no SDK, so DJI Fly must stay on the **manual joystick screen** for the whole flight.
 
-## בטיחות
-- **אגודל ליד LAND** ב-DJI Fly כל הטיסה. ‏**Ctrl+C** בחלון המשימה עוצר את הפקודות, וה-Neo מרחף לבד.
-- **סוללה מלאה**, ושטח פתוח של 3–4 מטר מסביב לנקודת ההתחלה.
-- **אור קבוע, בלי שמש ישירה על קירות לבנים.**
-- הסקריפטים לא טסים קדימה כש-SLAM לא רואה: הם מרחפים עד שהוא חוזר.
+## Safety
+- **Thumb near LAND** in DJI Fly during the whole flight. **Ctrl+C** in the mission window stops the commands; the
+  Neo then hovers by itself.
+- **Full battery**, and 3–4 m of free space around the start point.
+- **Steady light, no direct sun on white walls.**
+- The scripts never fly forward while SLAM is lost: they hover until it recovers.
 
-## בכל טיסה (4 חלונות)
+## Every flight (4 windows)
 
-| # | מה | איך |
+| # | What | How |
 |---|---|---|
-| 1 | מסך הטלפון | הטלפון מחובר בכבל, DJI Fly מחובר לרחפן ← `1_start_phone_mirror.bat` |
-| 2 | ‏OBS | לפתוח OBS. הסצנה `drone` מראה את חלון scrcpy ← **Start Virtual Camera** |
-| 3 | ‏SLAM | `2_start_slam.bat` |
-| 4 | ‏YOLO | `3_start_door_watch.bat`, אחרי שחלון ה-SLAM מראה תמונה |
-| 5 | משימה | `4_mission1.bat` או `5_mission2.bat` |
+| 1 | Phone screen | Phone connected by cable, DJI Fly connected to the drone → `1_start_phone_mirror.bat` |
+| 2 | OBS | Open OBS. The `drone` source shows the scrcpy window → **Start Virtual Camera** |
+| 3 | SLAM | `2_start_slam.bat` |
+| 4 | YOLO | `3_start_door_watch.bat`, after the SLAM window shows a picture |
+| 5 | Mission | `4_mission1.bat` or `5_mission2.bat` |
 
-**בחלון ה-SLAM צריך לראות:**
+**The SLAM window must show:**
 ```
 Video crop from video_roi.txt: x=110 y=3 1018x714
 Loaded ui_mask.png: 26% of the video is overlay strokes (inpainted)
@@ -40,36 +41,37 @@ Loaded ui_mask.png: 26% of the video is overlay strokes (inpainted)
 [LineMap] direct pairing of line crossings for new map points: ON
 YOLOv8 loaded successfully.
 ```
-אם כתוב `video_roi.txt does not fit` או `Mask DISABLED`, תצוגת OBS שונה משלנו ← [NEW_ROOM.md](NEW_ROOM.md), חלק 2.
+If it says `video_roi.txt does not fit` or `Mask DISABLED`, the OBS picture is different from ours → [NEW_ROOM.md](NEW_ROOM.md), part 2.
 
-## משימה 1 (רחפן 1)
-התחלה: חדר 1, נקודה פתוחה, הדלת למסדרון פתוחה.
-1. חלונות 1–4 רצים.
-2. `4_mission1.bat` ← שואל מה לחפש (למשל `teddy bear`; ENTER = בלי חיפוש).
-3. ממריאים **ידנית** ב-DJI Fly, עוברים ל-**manual control** (הג'ויסטיקים מופיעים), אגודל ליד LAND ← ENTER.
+## Mission 1 (drone 1)
+Start: room 1, an open spot, the door to the corridor open.
+1. Windows 1–4 are running.
+2. `4_mission1.bat` → it asks what to search for (e.g. `teddy bear`; ENTER = no search).
+3. Take off **by hand** in DJI Fly, switch to **manual control** (the joysticks appear), thumb near LAND → ENTER.
 
-מה קורה: טיפוס ← סיבוב מלא בחדר (Ctrl+C פעם אחת מסיים את הסיבוב מוקדם) ← מציאת הדלת במצלמה ←
-התקרבות ומעבר בדלת ← חדר 2: סריקה וחיפוש ← ריחוף והודעה לרחפן 2 (מופיעה בגדול בחלון ה-SLAM).
-בסוף מודפסת שאלה על הגובה שמראה DJI Fly (H): מקלידים אותו, וממנו מחושב קנה המידה של המפה במטרים.
-תוצאת החיפוש נשמרת ב-`ORB_SLAM3\build_vs2022\Release\search_<word>.png`.
+What happens: climb → full circle in the room (Ctrl+C once ends the circle early) → find the door with the camera →
+approach and fly through the door → room 2: scan and search → hover and leave a message for drone 2 (shown large on
+the SLAM window). At the end it asks for the height shown in DJI Fly (H): type it, and the real scale of the map in
+metres is computed from it. The search result is saved in `ORB_SLAM3\build_vs2022\Release\search_<word>.png`.
 
-אפשרויות: `4_mission1.bat --dry-run` (רק מזהה ומדפיס, לא מזיז), ‏`--no-scan`, ‏`--find chair`.
+Options: `4_mission1.bat --dry-run` (detects and prints only, never moves), `--no-scan`, `--find chair`.
 
-## משימה 2 (רחפן 2)
-התחלה: במסדרון אחרי דלת 2, הפנים לאורך המסדרון.
-1. חלונות 1–4 רצים.
-2. `5_mission2.bat` ← שואל מה לחפש (ENTER = מה שרחפן 1 חיפש).
-3. המראה ידנית, manual control, ריחוף נמוך במסדרון ← ENTER.
+## Mission 2 (drone 2)
+Start: in the corridor after door 2, facing along the corridor.
+1. Windows 1–4 are running.
+2. `5_mission2.bat` → it asks what to search for (ENTER = what drone 1 searched for).
+3. Take off by hand, manual control, hover low in the corridor → ENTER.
 
-מה קורה: יציאה מהמסדרון לכיוון שבו המצלמה רואה חדר (טלוויזיה, ספה, כיסא, שולחן). דלת סגורה אף פעם לא נבחרת כדרך ←
-סריקה במעגל גדול (`Release\scan_seen.csv`) ← תוצאת החיפוש ← ריחוף.
+What happens: it leaves the corridor toward where the camera sees a room (TV, sofa, chair, table); a closed door is
+never taken as the way → scans in a big circle (`Release\scan_seen.csv`) → search result → hover.
 
-אפשרויות: `--dry-run`, ‏`--scan-only`, ‏`--enter-only`, ‏`--find chair`.
+Options: `--dry-run`, `--scan-only`, `--enter-only`, `--find chair`.
 
-## בסוף
-‏Ctrl+C בחלון ה-SLAM. הוא שומר את המפה (`realtime_map_points.ply`), את המסלול ואת החפצים (קובצי PLY ל-CloudCompare),
-ואת ה-log של הטיסה (`line_corners_log_<תאריך>_ON.csv`). כל הקבצים נשמרים ב-`ORB_SLAM3\build_vs2022\Release`.
+## At the end
+Ctrl+C in the SLAM window. It saves the map (`realtime_map_points.ply`), the path and the objects (PLY files for
+CloudCompare) and the flight log (`line_corners_log_<date>_ON.csv`). All files are in
+`ORB_SLAM3\build_vs2022\Release`.
 
-## בדיקות בלי לטוס
-- `python python\drone_control.py`: שולט ברחפן בפקודות שמקלידים (forward, ‏left-rotate, ‏up...). כך בודקים את הג'ויסטיקים.
-- `4_mission1.bat --dry-run`: כל המשימה בלי שליחת פקודות לרחפן.
+## Tests without flying
+- `python python\drone_control.py`: fly the drone with typed commands (forward, left-rotate, up...) — to test the joysticks.
+- `4_mission1.bat --dry-run`: the whole mission without sending any command to the drone.
