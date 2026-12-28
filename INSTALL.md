@@ -13,7 +13,8 @@ At the end of either way, run `0_check_setup.bat`: it checks everything and says
 ### 1. Download the project
 1. On GitHub: **Code → Download ZIP**, and unzip it to a folder with no spaces and no non-English characters in the
    path, e.g. `C:\Drone_SLAM`. (Or: `git clone https://github.com/malak-abu-shkara/drone-slam C:\Drone_SLAM`)
-2. On GitHub, on the right: **Releases →** download `Drone_SLAM_Windows_ready.zip`.
+2. On GitHub, on the right: **Releases →** download `Drone_SLAM_Windows_ready.zip`
+   (direct link: https://github.com/malak-abu-shkara/drone-slam/releases/download/v1.0/Drone_SLAM_Windows_ready.zip).
 3. Unzip it **into** `C:\Drone_SLAM`. Afterwards this file must exist:
    `C:\Drone_SLAM\ORB_SLAM3\build_vs2022\Release\mono_realtime_localization.exe`, with the DLLs next to it.
 
