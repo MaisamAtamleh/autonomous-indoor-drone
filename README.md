@@ -64,7 +64,7 @@ docs/               graphs and pictures of the mask
 ```
 
 The built program (exe + all DLLs) is **not in the source tree**. It is a zip file in this repository's
-**Releases** ([v1.0](https://github.com/malak-abu-shkara/drone-slam/releases/tag/v1.0)) — see [INSTALL.md](INSTALL.md).
+**Releases** ([v1.0](https://github.com/malak-abu-shkara/autonomous-indoor-drone/releases/tag/v1.0)) — see [INSTALL.md](INSTALL.md).
 
 ## Known limitations
 
